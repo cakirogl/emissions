@@ -20,31 +20,36 @@ table{width:100%;border-collapse:collapse;margin-top:16px}th,td{text-align:left;
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td,.stack td.r{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--dim)}.bar{margin-left:0}}
 </style></head><body>
 <section class="hero"><div><p style="margin:0 0 10px"><b>Net tons of CO2-equivalent by likely cause</b></p><div id="ch"></div></div>
-<div><h1>The big errors are heat counted twice, not missing methane</h1><p><b id="dblf"></b> power plants entered a unit's full heat twice, once for each fuel. The measured CO2 fits the heat counted once, so their methane and nitrous oxide come out about <b id="dblt"></b> metric tons of CO2-equivalent too high.</p><p>The coal methane that looked missing is allowed. A note under EPA's factor table lets "Energy Industry" coal users pick a factor eleven times smaller, and <span id="alt"></span> power-plant records do. An earlier version of this page wrongly called that a mistake.</p><p class="dim">Source for the coal factor: <a href="https://www.epa.gov/sites/default/files/2015-01/documents/memo-2013-technical-revisions.pdf">EPA's 2013 revisions, note to Table C-2</a>. A number that does not match its own inputs is a discrepancy, not evidence of misconduct.</p></div></section>
+<div><h1>Most errors overstate emissions. The missing methane is allowed.</h1><p>About <b id="over"></b> metric tons of CO2-equivalent were reported too high and <b id="under"></b> too low, in <span id="bad"></span> records at <span id="np"></span> plants, 2010 to 2023.</p><p>Two mistakes make up most of it: multiplying by the warming potential twice, and entering a unit's full heat once for each fuel.</p><p>The 9 million tons of coal methane that looked unreported is not an error. A note under EPA's factor table lets "Energy Industry" coal users pick a factor eleven times smaller, and power plants account for 8.9 of the 9.0 million tons. An early version of this page wrongly called that a mistake.</p><p class="dim">Source: <a href="https://www.epa.gov/sites/default/files/2015-01/documents/memo-2013-technical-revisions.pdf">EPA's 2013 revisions, note to Table C-2</a>. A number that does not match its own inputs is a discrepancy, not evidence of misconduct.</p></div></section>
 <section class="w"><div class="nums" id="nums"></div></section>
 <section><h2>Check a record yourself</h2><p>Enter the three numbers EPA publishes for a fuel record. Gas amounts are in metric tons of CO2-equivalent.</p>
 <div class="presets" id="pre"></div>
 <form id="f"><label>Fuel<select id="fuel"></select></label><label>Heat input, mmBtu<input id="hi" inputmode="decimal"></label><label>Methane reported<input id="c4" inputmode="decimal"></label><label>Nitrous oxide reported<input id="n2" inputmode="decimal"></label><label>Report year<select id="yr"><option value="25,298">2013 or later</option><option value="21,310">2010 to 2012</option></select></label></form><div id="out" aria-live="polite"></div></section>
-<section class="w"><h2>Plants whose numbers do not match</h2><p>Code names stand in for real plants, because the owner keeps the named list private for now. A positive number means the report is lower than the rule gives, summed over all years, in metric tons of CO2-equivalent. Tons are rounded.</p>
+<section class="w"><h2>Plants whose numbers do not match</h2><p>Code names stand in for real plants, because the named list is private for now. A positive number means the report is lower than the rule gives, summed over all years, in metric tons of CO2-equivalent. Tons are rounded.</p>
 <div class="tools"><label>Search code or fuel<input id="q" type="search"></label><label>Likely cause<select id="cause"></select></label><label>Size of the gap<select id="min"><option value="100">100 t or more</option><option value="0">Any size</option><option value="1000">1,000 t or more</option></select></label><label>Sort by<select id="sort"><option value="gap">Largest gap</option><option value="last">Most recent year</option><option value="n">Most records</option></select></label></div>
 <table class="stack"><thead><tr><th>Plant</th><th>Likely cause</th><th>Main fuel</th><th>Years</th><th class="r">Records</th><th class="r">Gap, t CO2e</th></tr></thead><tbody id="tb"></tbody></table>
 <div class="pg"><button id="prev" type="button">Previous</button><span id="pos"></span><button id="next" type="button">Next</button></div></section>
-<!--STATUS--><section><h2>What this version covers</h2><ul>
-<li>It covers 2010 to 2023: power-plant records, checked from the published heat input, and Tier 1 and Tier 2 fuel records, checked from fuel use or CO2.</li>
-<li>It leaves out a random 20% of facilities, set aside before any result was seen and opened once for the final check.</li>
-<li>Tier 3 and Tier 4 records and pulp mills are not rechecked yet.</li>
-<li>About 74,000 records are too small, blank or unusual to test.</li>
-<li>Some units look as if heat is missing altogether. A comparison with a second government source is running before any are listed.</li>
-<li>Where the fuel label or the heat field may be the mistake, the record is set aside as a question and not listed.</li>
-<li>The tons use one yardstick for all years: 25 for methane and 298 for nitrous oxide, as in EPA's bulk file.</li>
-<li>For coal burned outside power plants, EPA's note does not say who counts as "Energy Industry". Those records are set apart, not listed as mismatches.</li>
-<li>The methane figures are calculated from fuel, not measured at the stack. The gap is against EPA's rule, not against real-world emissions.</li></ul></section>
-<section class="w"><h2>What I need from you</h2><p>Nothing right now. Decided: only the owner sees the named list for now. The key that links codes to real plants is not on this page.</p></section><!--/STATUS-->
+<!--STATUS--><section><h2>How far to trust the list</h2>
+<table class="stack"><thead><tr><th>Test</th><th>Result</th><th>What it means</th></tr></thead><tbody>
+<tr><td>First blind test</td><td>103 of 120 random flags confirmed (86%)</td><td>Missed the 95% target. The repeated kinds of false flag were then fixed as general rules.</td></tr>
+<tr><td>Second blind test, after the fixes</td><td>148 of 152 flags confirmed (97%)</td><td>Meets the target. For the 127 flags not picked for size, the 95% interval is 93 to 99%.</td></tr>
+<tr><td>Unflagged records, both tests</td><td>1 small error in 105</td><td>The check rarely misses an error in a record it can test.</td></tr>
+<tr><td>Plant totals that were later corrected</td><td>97% (methane) and 94% (nitrous oxide) flagged before, matching the rule after</td><td>The rule predicts the corrections. About 1% of totals never corrected are flagged too.</td></tr></tbody></table>
+<p>Two reviewers judged each record without knowing which were flagged. They were Claude agents working from a written summary of EPA's rule, not outside experts, and the second test came after part of the held-back set had been seen.</p></section>
+<section class="w"><h2>What it covers and what it cannot tell</h2><ul>
+<li>It covers all facilities with fuel records in EPA's database, 2010 to 2023: power plants, Tier 1 to 4 fuel units and pulp mills.</li>
+<li>About 100,000 more records are too small, blank or unusual to test.</li>
+<li>Heat input was also compared with EPA's hourly monitors, which showed heat that was missing or entered twice.</li>
+<li>Gaps under 5 tons are left out, because they cannot be told from rounding. So are records where it is unclear which number is wrong.</li>
+<li>168 low coal records outside power plants, about 60,000 tons, stay open: EPA's note does not say who counts as "Energy Industry".</li>
+<li>The current text of the regulation could not be opened here. The factors come from EPA's own copies of the 2009 and 2013 rules.</li>
+<li>Tons use 25 for methane and 298 for nitrous oxide in every year. The gap is against EPA's rule, not against emissions measured at the stack.</li></ul></section>
+<section><h2>What I need from you</h2><p>Nothing right now. You decided that only you see the named list for now. The key that links codes to real plants is not on this page.</p></section><!--/STATUS-->
 <script>{
 const D=/*DATA*/null,$=i=>document.getElementById(i),F=n=>Math.round(n).toLocaleString('en-US'),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const mt=n=>(n/1e6).toFixed(1)+' million';
-$('alt').textContent=F(D.alt);$('dblf').textContent=D.dblf===9?'Nine':D.dblf;$('dblt').textContent=F(D.dblt);
-$('nums').innerHTML=[[F(D.tested),'fuel records recomputed'],[F(D.bad),'do not add up',1],[F(D.over)+' t','reported too high',1],[F(D.under)+' t','reported too low',1]].map(a=>`<div><div class="big ${a[2]?'hot':''}">${a[0]}</div>${a[1]}</div>`).join('');
+$('over').textContent=F(D.over);$('under').textContent=F(D.under);$('bad').textContent=F(D.bad);$('np').textContent=F(D.plants.length);
+$('nums').innerHTML=[[F(D.tested),'fuel records recomputed'],[F(D.bad),'do not add up',1],['97%','of flags confirmed in the second blind test'],[F(D.big),'plants off by 1,000 t or more',1]].map(a=>`<div><div class="big ${a[2]?'hot':''}">${a[0]}</div>${a[1]}</div>`).join('');
 const cs=[...D.causes].sort((a,b)=>Math.abs(b[3])-Math.abs(a[3])),cm=Math.abs(cs[0][3]);
 $('ch').innerHTML=cs.map(c=>`<div class="cb"><div>${E(c[0][0].toUpperCase()+c[0].slice(1))} <span class="dim">${F(c[2])} plant${c[2]>1?'s':''}</span></div><div class="row"><i style="width:${Math.max(.6,Math.abs(c[3])/cm*62)}%;background:${c[3]<0?'var(--hot)':'var(--ink)'}"></i>${F(Math.abs(c[3]))} t ${c[3]<0?'too high':'too low'}</div></div>`).join('');
 const R={'Coal, power plant':[.011,.0016],'Coal, other site':[.011,.0016],'Natural gas':[.001,.0001],'Fuel oil and other petroleum':[.003,.0006],'Fuel gas':[.003,.0006],'Wood':[.0072,.0036],'Tires, municipal waste':[.032,.0042],'Landfill gas, biogas':[.0032,.00063]};
