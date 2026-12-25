@@ -161,7 +161,7 @@ def one(x):
     if f not in T1: return nt('fuel not in Table C-1')
     HV, EF = T1[f]; F = c2(f, x.yr)
     if x.yr > 2013: HV, EF = HV[:1], EF[:1]             # older table versions only for report years up to 2013
-    if (x.m4 >= 1 or x.m4 == x.mn == 0 and x.en > 5) and x.m4 == round(x.m4) and x.mn == round(x.mn) and dec(x.s4) == 0 and x.co2 > 0:
+    if (x.m4 >= 1 or x.m4 == x.mn == 0 and x.en > 5) and x.m4 % 1 == 0 and x.mn % 1 == 0 and dec(x.s4) == 0 and x.co2 > 0:
         h = x.co2 / EF[0] * 1e3; z = F[0]                     # both masses typed as whole tonnes: consistent, but rounding hides any error
         if abs(x.mn - h * z[1] / 1e3) <= 1 and abs(x.m4 - h * z[0] / 1e3) <= 1 and x.mn < 5: return nt('gases rounded to whole tonnes')
     u4, un = unit(x.s4, x.m4, 2), unit(x.sn, x.mn, 3)

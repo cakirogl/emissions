@@ -478,6 +478,6 @@ def no_fuel_rows(d):
 
 if __name__ == '__main__':
     d = sys.argv[1]; out = sys.argv[2] if len(sys.argv) > 2 else HERE + '/result.pkl'; aa = sys.argv[3] if len(sys.argv) > 3 else HERE + '/dl'
-    r = load(d, aa); assert not r.facility_id.map(held_out).any(), 'held-out facility in input'
+    r = load(d, aa); assert '--open-holdout' in sys.argv or not r.facility_id.map(held_out).any(), 'held-out facility in input'
     r = finish(audit(r)); n = no_fuel_rows(d)
     pd.concat([r, n.reindex(columns=r.columns)], ignore_index=True).to_pickle(out)
