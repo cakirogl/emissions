@@ -25,7 +25,7 @@ table{width:100%;border-collapse:collapse;margin-top:16px}th,td{text-align:left;
 <section><h2>Check a record yourself</h2><p>Enter the three numbers EPA publishes for a fuel record. Gas amounts are in metric tons of CO2-equivalent.</p>
 <div class="presets" id="pre"></div>
 <form id="f"><label>Fuel<select id="fuel"></select></label><label>Heat input, mmBtu<input id="hi" inputmode="decimal"></label><label>Methane reported<input id="c4" inputmode="decimal"></label><label>Nitrous oxide reported<input id="n2" inputmode="decimal"></label><label>Report year<select id="yr"><option value="25,298">2013 or later</option><option value="21,310">2010 to 2012</option></select></label></form><div id="out" aria-live="polite"></div></section>
-<section class="w"><h2>Plants whose numbers do not match</h2><p>Code names stand in for real plants until you decide who sees the list first. A positive number means the report is lower than the rule gives, summed over all years, in metric tons of CO2-equivalent. Tons are rounded.</p>
+<section class="w"><h2>Plants whose numbers do not match</h2><p>Code names stand in for real plants, because the owner keeps the named list private for now. A positive number means the report is lower than the rule gives, summed over all years, in metric tons of CO2-equivalent. Tons are rounded.</p>
 <div class="tools"><label>Search code or fuel<input id="q" type="search"></label><label>Likely cause<select id="cause"></select></label><label>Size of the gap<select id="min"><option value="1000">1,000 t or more</option><option value="100000">100,000 t or more</option><option value="0">Any size</option></select></label><label>Sort by<select id="sort"><option value="gap">Largest gap</option><option value="last">Most recent year</option><option value="n">Most records</option></select></label></div>
 <table class="stack"><thead><tr><th>Plant</th><th>Likely cause</th><th>Main fuel</th><th>Years</th><th class="r">Records</th><th class="r">Gap, t CO2e</th></tr></thead><tbody id="tb"></tbody></table>
 <div class="pg"><button id="prev" type="button">Previous</button><span id="pos"></span><button id="next" type="button">Next</button></div></section>
@@ -35,10 +35,8 @@ table{width:100%;border-collapse:collapse;margin-top:16px}th,td{text-align:left;
 <li>Records without a published heat input are not rechecked yet. They need a test built from fuel use or CO2.</li>
 <li>The tons use one yardstick for all years: 25 for methane and 298 for nitrous oxide, as in EPA's bulk file.</li>
 <li>The methane figures are calculated from fuel, not measured at the stack. The gap is against EPA's rule, not against real-world emissions.</li></ul></section>
-<section class="w"><h2>What I need from you</h2><ol>
-<li><b>Who sees the named list first?</b> I suggest EPA's reporting help desk, then the plants, with time to respond before anything is public.</li>
-<li><b>May I put the code on GitHub?</b> The repository is public. The code names no plant, but it lets anyone rebuild the list from EPA's files.</li></ol>
-<p>The key that links codes to real plants is not on this page.</p></section><!--/STATUS-->
+<section class="w"><h2>What I need from you</h2><ol><li><b>Reconnect GitHub.</b> The code could not be saved to the repository, so it exists only in the working session.</li></ol>
+<p>Decided: only the owner sees the named list for now. The key that links codes to real plants is not on this page.</p></section><!--/STATUS-->
 <script>{
 const D=/*DATA*/null,$=i=>document.getElementById(i),F=n=>Math.round(n).toLocaleString('en-US'),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const mt=n=>(n/1e6).toFixed(1)+' million';
