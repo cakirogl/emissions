@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Greenhouse gas report recheck</title>
-<meta name="claude:search" content="Recheck of US EPA greenhouse gas fuel records against their own published heat input. A chart of the two methane factors EPA allows for coal, a form to check one record, and a searchable list of plants under code names with likely cause and metric tons. Ice blue page with dark ink and pink accent; an emissions audit dashboard.">
+<meta name="claude:search" content="Recheck of US EPA greenhouse gas fuel records against their own published heat input. A chart of tons by likely cause, a form to check one record, and a searchable list of plants under code names with likely cause and metric tons. Ice blue page with dark ink and pink accent; an emissions audit dashboard.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#dff1f7);--hot:light-dark(#d1105c,#ff5c9a);--card:light-dark(#fff,#0c3444);--dim:light-dark(#3b5a67,#9fc3d0);--line:light-dark(#a9cddb,#23566a)}
@@ -8,7 +8,7 @@
 h1,h2,.big{font-family:"Space Grotesk",Inter,sans-serif;font-weight:500;line-height:1.08;margin:0}h1{font-size:clamp(32px,4.6vw,50px)}h2{font-size:30px;margin-bottom:10px}
 section{padding:44px max(16px,calc((100vw - 1200px)/2))}.w{background:var(--card)}p{max-width:68ch;margin:12px 0}
 .hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px;align-items:center;padding-top:32px}
-svg{display:block;width:100%;height:340px}svg text{fill:var(--ink);font:14px Inter,sans-serif}.dim{color:var(--dim)}
+.cb{margin:0 0 12px;line-height:1.35}.row{display:flex;align-items:center;gap:10px;white-space:nowrap}.row i{height:16px;border-radius:2px;flex:none}.dim{color:var(--dim)}
 .nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}.big{font-size:clamp(28px,3.6vw,44px)}.nums .hot,.hot{color:var(--hot)}
 form,.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;align-items:end}label{display:block;font-weight:600;font-size:14px}
 input,select,button{font:16px Inter,sans-serif;min-height:44px;width:100%;padding:8px 12px;border:1px solid var(--dim);border-radius:6px;background:var(--bg);color:var(--ink)}
@@ -16,23 +16,26 @@ button{cursor:pointer;width:auto;background:var(--ink);color:var(--bg);border:0}
 .presets{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}#out{margin-top:20px;padding:18px;background:var(--card);border-radius:8px}#out .big{font-size:26px}
 table{width:100%;border-collapse:collapse;margin-top:16px}th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}td.r,th.r{text-align:right}
 .bar{height:8px;background:var(--hot);border-radius:2px;margin:6px 0 0 auto}.pg{display:flex;gap:12px;align-items:center;margin-top:16px;flex-wrap:wrap}li{margin:8px 0;max-width:72ch}
-@media(max-width:800px){.hero{grid-template-columns:minmax(0,1fr)}.nums{grid-template-columns:repeat(2,minmax(0,1fr))}svg{height:260px}}
+@media(max-width:800px){.hero{grid-template-columns:minmax(0,1fr)}.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td,.stack td.r{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--dim)}.bar{margin-left:0}}
 </style></head><body>
-<section class="hero"><div><svg id="ch" role="img" aria-label="Histogram of the methane factor used in coal records, with peaks at the two factors EPA allows"></svg></div>
-<div><h1>The missing coal methane is allowed by EPA's rule</h1><p>The low records do use a methane factor eleven times smaller. But a note under EPA's factor table says coal users in the "Energy Industry" category may use exactly that value, so these <span id="alt"></span> power-plant records are not errors.</p><p>The <span id="altt"></span> metric tons between the two factors is a choice the rule permits, not unreported emissions. An earlier version of this page wrongly called it a mistake.</p><p>With that choice accepted, only <b id="bad"></b> of <span id="tested"></span> recomputed records do not match their own heat input.</p><p class="dim">Source: <a href="https://www.epa.gov/sites/default/files/2015-01/documents/memo-2013-technical-revisions.pdf">EPA's 2013 revisions, note to Table C-2</a>. The 2009 final rule has the same note.</p></div></section>
+<section class="hero"><div><p style="margin:0 0 10px"><b>Net tons of CO2-equivalent by likely cause</b></p><div id="ch"></div></div>
+<div><h1>The big errors are heat counted twice, not missing methane</h1><p><b id="dblf"></b> power plants entered a unit's full heat twice, once for each fuel. The measured CO2 fits the heat counted once, so their methane and nitrous oxide come out about <b id="dblt"></b> metric tons of CO2-equivalent too high.</p><p>The coal methane that looked missing is allowed. A note under EPA's factor table lets "Energy Industry" coal users pick a factor eleven times smaller, and <span id="alt"></span> power-plant records do. An earlier version of this page wrongly called that a mistake.</p><p class="dim">Source for the coal factor: <a href="https://www.epa.gov/sites/default/files/2015-01/documents/memo-2013-technical-revisions.pdf">EPA's 2013 revisions, note to Table C-2</a>. A number that does not match its own inputs is a discrepancy, not evidence of misconduct.</p></div></section>
 <section class="w"><div class="nums" id="nums"></div></section>
 <section><h2>Check a record yourself</h2><p>Enter the three numbers EPA publishes for a fuel record. Gas amounts are in metric tons of CO2-equivalent.</p>
 <div class="presets" id="pre"></div>
 <form id="f"><label>Fuel<select id="fuel"></select></label><label>Heat input, mmBtu<input id="hi" inputmode="decimal"></label><label>Methane reported<input id="c4" inputmode="decimal"></label><label>Nitrous oxide reported<input id="n2" inputmode="decimal"></label><label>Report year<select id="yr"><option value="25,298">2013 or later</option><option value="21,310">2010 to 2012</option></select></label></form><div id="out" aria-live="polite"></div></section>
-<section class="w"><h2>Plants whose numbers do not match</h2><p>These are candidates, and an independent check of each one is still running. Code names stand in for real plants, because the owner keeps the named list private for now. A positive number means the report is lower than the rule gives, summed over all years, in metric tons of CO2-equivalent. Tons are rounded.</p>
-<div class="tools"><label>Search code or fuel<input id="q" type="search"></label><label>Likely cause<select id="cause"></select></label><label>Size of the gap<select id="min"><option value="0">Any size</option><option value="100">100 t or more</option><option value="1000">1,000 t or more</option></select></label><label>Sort by<select id="sort"><option value="gap">Largest gap</option><option value="last">Most recent year</option><option value="n">Most records</option></select></label></div>
+<section class="w"><h2>Plants whose numbers do not match</h2><p>Code names stand in for real plants, because the owner keeps the named list private for now. A positive number means the report is lower than the rule gives, summed over all years, in metric tons of CO2-equivalent. Tons are rounded.</p>
+<div class="tools"><label>Search code or fuel<input id="q" type="search"></label><label>Likely cause<select id="cause"></select></label><label>Size of the gap<select id="min"><option value="100">100 t or more</option><option value="0">Any size</option><option value="1000">1,000 t or more</option></select></label><label>Sort by<select id="sort"><option value="gap">Largest gap</option><option value="last">Most recent year</option><option value="n">Most records</option></select></label></div>
 <table class="stack"><thead><tr><th>Plant</th><th>Likely cause</th><th>Main fuel</th><th>Years</th><th class="r">Records</th><th class="r">Gap, t CO2e</th></tr></thead><tbody id="tb"></tbody></table>
 <div class="pg"><button id="prev" type="button">Previous</button><span id="pos"></span><button id="next" type="button">Next</button></div></section>
 <!--STATUS--><section><h2>What this version covers</h2><ul>
-<li>It covers every power-plant and Part 75 fuel record for which EPA publishes a heat input, 2010 to 2023.</li>
+<li>It covers 2010 to 2023: power-plant records, checked from the published heat input, and Tier 1 and Tier 2 fuel records, checked from fuel use or CO2.</li>
 <li>It leaves out a random 20% of facilities, set aside before any result was seen and opened once for the final check.</li>
-<li>Records without a published heat input are not rechecked yet. They need a test built from fuel use or CO2.</li>
+<li>Tier 3 and Tier 4 records and pulp mills are not rechecked yet.</li>
+<li>About 74,000 records are too small, blank or unusual to test.</li>
+<li>Some units look as if heat is missing altogether. A comparison with a second government source is running before any are listed.</li>
+<li>Where the fuel label or the heat field may be the mistake, the record is set aside as a question and not listed.</li>
 <li>The tons use one yardstick for all years: 25 for methane and 298 for nitrous oxide, as in EPA's bulk file.</li>
 <li>For coal burned outside power plants, EPA's note does not say who counts as "Energy Industry". Those records are set apart, not listed as mismatches.</li>
 <li>The methane figures are calculated from fuel, not measured at the stack. The gap is against EPA's rule, not against real-world emissions.</li></ul></section>
@@ -40,14 +43,10 @@ table{width:100%;border-collapse:collapse;margin-top:16px}th,td{text-align:left;
 <script>{
 const D=/*DATA*/null,$=i=>document.getElementById(i),F=n=>Math.round(n).toLocaleString('en-US'),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const mt=n=>(n/1e6).toFixed(1)+' million';
-$('alt').textContent=F(D.alt);$('altt').textContent=mt(D.altt);$('bad').textContent=F(D.bad);$('tested').textContent=F(D.tested);
-$('nums').innerHTML=[[F(D.tested),'fuel records recomputed'],[(100*(1-D.bad/D.tested)).toFixed(1)+'%','match a factor EPA allows'],[F(D.bad),'do not match',1],[F(D.big),'plants off by 1,000 t or more',1]].map(a=>`<div><div class="big ${a[2]?'hot':''}">${a[0]}</div>${a[1]}</div>`).join('');
-const draw=()=>{const s=$('ch'),W=s.clientWidth,H=s.clientHeight,b=H-52,t=54,h=D.hist,x0=h[0][0],x1=h[h.length-1][0]+.0333,X=v=>8+(v-x0)/(x1-x0)*(W-16),m=Math.max(...h.map(a=>a[1])),bw=(W-16)/h.length;
-const lab=(v,a,c,cl)=>`<text x="${X(Math.log10(v))}" y="${c}" text-anchor="middle" ${cl?'style="font-weight:600"':'style="font-weight:600"'}>${a}</text>`;
-const cnt=v=>h.filter(a=>Math.abs(a[0]+.0167-Math.log10(v))<.07).reduce((p,a)=>p+a[1],0);
-s.innerHTML=h.map(a=>a[1]?`<rect x="${X(a[0])}" y="${b-Math.max(2,a[1]/m*(b-t))}" width="${Math.max(2,bw)}" height="${Math.max(2,a[1]/m*(b-t))}" style="fill:${a[0]<-2.5?'var(--dim)':'var(--ink)'}"></rect>`:'').join('')+`<line x1="0" x2="${W}" y1="${b}" y2="${b}" style="stroke:var(--ink)"/>`+[.001,.011].map(v=>lab(v,v,b+20)).join('')+`<text x="${W/2}" y="${H-8}" text-anchor="middle">Methane factor used for coal, kg per mmBtu</text>`
-+lab(.001,F(cnt(.001))+' records',b-10-cnt(.001)/m*(b-t)-20,1)+lab(.001,'allowed for energy industry',b-10-cnt(.001)/m*(b-t),1)+lab(.011,F(cnt(.011))+' records',18)+lab(.011,'standard coal factor',38)};
-const ro=new ResizeObserver(draw);ro.observe($('ch'));
+$('alt').textContent=F(D.alt);$('dblf').textContent=D.dblf===9?'Nine':D.dblf;$('dblt').textContent=F(D.dblt);
+$('nums').innerHTML=[[F(D.tested),'fuel records recomputed'],[F(D.bad),'do not add up',1],[F(D.over)+' t','reported too high',1],[F(D.under)+' t','reported too low',1]].map(a=>`<div><div class="big ${a[2]?'hot':''}">${a[0]}</div>${a[1]}</div>`).join('');
+const cs=[...D.causes].sort((a,b)=>Math.abs(b[3])-Math.abs(a[3])),cm=Math.abs(cs[0][3]);
+$('ch').innerHTML=cs.map(c=>`<div class="cb"><div>${E(c[0][0].toUpperCase()+c[0].slice(1))} <span class="dim">${F(c[2])} plant${c[2]>1?'s':''}</span></div><div class="row"><i style="width:${Math.max(.6,Math.abs(c[3])/cm*62)}%;background:${c[3]<0?'var(--hot)':'var(--ink)'}"></i>${F(Math.abs(c[3]))} t ${c[3]<0?'too high':'too low'}</div></div>`).join('');
 const R={'Coal, power plant':[.011,.0016],'Coal, other site':[.011,.0016],'Natural gas':[.001,.0001],'Fuel oil and other petroleum':[.003,.0006],'Fuel gas':[.003,.0006],'Wood':[.0072,.0036],'Tires, municipal waste':[.032,.0042],'Landfill gas, biogas':[.0032,.00063]};
 $('fuel').innerHTML=Object.keys(R).map(k=>`<option>${k}</option>`).join('');
 const num=i=>{const v=$(i).value.replace(/[, ]/g,'');return v===''?NaN:+v};

@@ -61,6 +61,9 @@ def audit(r):
     out = []
     for x in r.itertuples():
         R = rule(x.fuel_type)
+        # Table C-2 named no factor for fuel gas until the 2013 amendments, nor for petroleum coke and propane gas until 2017
+        fl = str(x.fuel_type).lower()
+        if (x.yr <= 2013 and 'fuel gas' in fl) or (x.yr <= 2016 and ('petroleum coke' in fl or 'propane gas' in fl)): R = None
         if R is None or not x.hi > 0 or x.ch4 != x.ch4 or x.n2o != x.n2o:
             out.append(('not testable', np.nan, np.nan, '')); continue
         best = min(R, key=lambda F: abs(x.ch4 - x.hi * F[0] * x.g4 / 1e3) + abs(x.n2o - x.hi * F[1] * x.gn / 1e3))
@@ -69,22 +72,27 @@ def audit(r):
         b4 = abs(x.ch4 - e4) > max(1, .05 * e4); bn = abs(x.n2o - en) > max(1, .05 * en)
         cause = ''
         if b4 or bn:
-            near = lambda v, t: t > 0 and abs(v / t - 1) < .03
-            hit4 = [n for n, F in NAMED.items() if near(x.f4, F[0])]; hitn = [n for n, F in NAMED.items() if near(x.fn, F[1])]
-            both = [n for n in hit4 if n in hitn]
+            near = lambda v, t, w=.03: t > 0 and abs(v / t - 1) < w
+            std = R[0]; coal = std is COAL
+            named = {k: F for k, F in NAMED.items() if k != 'LIQUID BIOFUEL'}
+            both = [n for n, F in named.items() if near(x.f4, F[0]) and near(x.fn, F[1])]
+            hit4 = [n for n, F in named.items() if near(x.f4, F[0])]
             if x.ch4 == 0 and x.n2o == 0: cause = 'both gases reported as zero'
-            elif b4 and not bn and x.ch4 == 0: cause = 'methane reported as zero'
-            elif bn and not b4 and x.n2o == 0: cause = 'nitrous oxide reported as zero'
-            elif b4 and not bn and abs(x.f4 / best[0] - .1) < .003: cause = 'methane factor ten times too low (decimal slip)'
-            elif both: cause = f'factors of another fuel: {both[0]}'
-            elif b4 and not bn and hit4: cause = f'methane factor of another fuel: {hit4[0]}'
-            elif bn and not b4 and hitn: cause = f'nitrous oxide factor of another fuel: {hitn[0]}'
-            elif b4 and bn and near(x.ch4 / e4, x.n2o / en): cause = 'heat input and gases disagree by one common ratio'
-            else: cause = 'no simple cause found'
+            elif x.ch4 == 0 or x.n2o == 0: cause = 'one gas reported as zero'
+            elif near(x.f4 / std[0], x.g4, .02) or near(x.fn / std[1], x.gn, .02): cause = 'warming potential applied twice'
+            elif coal and not bn and near(x.f4, .010, .01): cause = 'coal methane factor 0.010 used instead of 0.011'
+            elif not bn and near(x.f4 / std[0], .1, .02): cause = 'decimal slip in the methane factor'
+            elif near(x.f4 / std[0], x.fn / std[1]): cause = 'heat input field looks wrong'
+            elif both: cause = f'fuel label or factors wrong (fits {both[0]})'
+            elif b4 and not bn and hit4: cause = f'methane factor of another fuel ({hit4[0]})'
+            else: cause = 'one gas off, cause unknown' if b4 != bn else 'both gases off, cause unknown'
+            if coal and cause.startswith(('coal methane', 'decimal')): e4 = x.hi * COAL[0] * x.g4 / 1e3
         status = 'mismatch' if b4 or bn else 'ok'
         if status == 'ok' and best is COAL_ENERGY and x.hi * .01 * x.g4 / 1e3 > 1:
             # permitted for power plants (Subpart D); elsewhere the rule does not define who qualifies
             status = 'permitted alternate' if x.src == 'D' else 'alternate, eligibility unclear'
+        # when the label or the heat field may be the error, the gas tons cannot be called wrong
+        if status == 'mismatch' and cause.startswith(('heat input field', 'fuel label')): status = 'query'
         out.append((status, e4, en, cause))
     r[['status', 'exp4', 'expn', 'cause']] = pd.DataFrame(out, index=r.index)
     r['gap'] = (r.exp4 - r.ch4) + (r.expn - r.n2o)
