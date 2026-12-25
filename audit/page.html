@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Greenhouse gas report recheck</title>
+<meta name="claude:search" content="Recheck of US EPA greenhouse gas fuel records against their own published heat input. A chart of methane factors used for coal, a form to check one record, and a searchable list of plants under code names with likely cause and metric tons. Ice blue page with dark ink and pink accent; an emissions audit dashboard.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#dff1f7);--hot:light-dark(#d1105c,#ff5c9a);--card:light-dark(#fff,#0c3444);--dim:light-dark(#3b5a67,#9fc3d0);--line:light-dark(#a9cddb,#23566a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Space Grotesk",Inter,sans-serif;font-weight:500;line-height:1.08;margin:0}h1{font-size:clamp(32px,4.6vw,50px)}h2{font-size:30px;margin-bottom:10px}
+section{padding:44px max(16px,calc((100vw - 1200px)/2))}.w{background:var(--card)}p{max-width:68ch;margin:12px 0}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px;align-items:center;padding-top:32px}
+svg{display:block;width:100%;height:340px}svg text{fill:var(--ink);font:14px Inter,sans-serif}.dim{color:var(--dim)}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}.big{font-size:clamp(28px,3.6vw,44px)}.nums .hot,.hot{color:var(--hot)}
+form,.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;align-items:end}label{display:block;font-weight:600;font-size:14px}
+input,select,button{font:16px Inter,sans-serif;min-height:44px;width:100%;padding:8px 12px;border:1px solid var(--dim);border-radius:6px;background:var(--bg);color:var(--ink)}
+button{cursor:pointer;width:auto;background:var(--ink);color:var(--bg);border:0}button:disabled{opacity:.4;cursor:default}:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.presets{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}#out{margin-top:20px;padding:18px;background:var(--card);border-radius:8px}#out .big{font-size:26px}
+table{width:100%;border-collapse:collapse;margin-top:16px}th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}td.r,th.r{text-align:right}
+.bar{height:8px;background:var(--hot);border-radius:2px;margin:6px 0 0 auto}.pg{display:flex;gap:12px;align-items:center;margin-top:16px;flex-wrap:wrap}li{margin:8px 0;max-width:72ch}
+@media(max-width:800px){.hero{grid-template-columns:minmax(0,1fr)}.nums{grid-template-columns:repeat(2,minmax(0,1fr))}svg{height:260px}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td,.stack td.r{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--dim)}.bar{margin-left:0}}
+</style></head><body>
+<section class="hero"><div><svg id="ch" role="img" aria-label="Histogram of the methane factor used in coal records, with one peak at the coal factor and one at the natural gas factor"></svg></div>
+<div><h1 id="ttl"></h1><p id="lead"></p><p class="dim">EPA's published heat input settles it: dividing the reported methane by the heat input gives the factor each plant used. A number that does not match its own inputs is a discrepancy, not evidence of misconduct.</p></div></section>
+<section class="w"><div class="nums" id="nums"></div></section>
+<section><h2>Check a record yourself</h2><p>Enter the three numbers EPA publishes for a fuel record. Gas amounts are in metric tons of CO2-equivalent.</p>
+<div class="presets" id="pre"></div>
+<form id="f"><label>Fuel<select id="fuel"></select></label><label>Heat input, mmBtu<input id="hi" inputmode="decimal"></label><label>Methane reported<input id="c4" inputmode="decimal"></label><label>Nitrous oxide reported<input id="n2" inputmode="decimal"></label><label>Report year<select id="yr"><option value="25,298">2013 or later</option><option value="21,310">2010 to 2012</option></select></label></form><div id="out" aria-live="polite"></div></section>
+<section class="w"><h2>Plants whose numbers do not match</h2><p>Code names stand in for real plants until you decide who sees the list first. A positive number means the report is lower than the rule gives, summed over all years, in metric tons of CO2-equivalent. Tons are rounded.</p>
+<div class="tools"><label>Search code or fuel<input id="q" type="search"></label><label>Likely cause<select id="cause"></select></label><label>Size of the gap<select id="min"><option value="1000">1,000 t or more</option><option value="100000">100,000 t or more</option><option value="0">Any size</option></select></label><label>Sort by<select id="sort"><option value="gap">Largest gap</option><option value="last">Most recent year</option><option value="n">Most records</option></select></label></div>
+<table class="stack"><thead><tr><th>Plant</th><th>Likely cause</th><th>Main fuel</th><th>Years</th><th class="r">Records</th><th class="r">Gap, t CO2e</th></tr></thead><tbody id="tb"></tbody></table>
+<div class="pg"><button id="prev" type="button">Previous</button><span id="pos"></span><button id="next" type="button">Next</button></div></section>
+<!--STATUS--><section><h2>What this version covers</h2><ul>
+<li>It covers every power-plant and Part 75 fuel record for which EPA publishes a heat input, 2010 to 2023.</li>
+<li>It leaves out a random 20% of facilities, set aside before any result was seen and opened once for the final check.</li>
+<li>Records without a published heat input are not rechecked yet. They need a test built from fuel use or CO2.</li>
+<li>The tons use one yardstick for all years: 25 for methane and 298 for nitrous oxide, as in EPA's bulk file.</li>
+<li>The methane figures are calculated from fuel, not measured at the stack. The gap is against EPA's rule, not against real-world emissions.</li></ul></section>
+<section class="w"><h2>What I need from you</h2><ol>
+<li><b>Who sees the named list first?</b> I suggest EPA's reporting help desk, then the plants, with time to respond before anything is public.</li>
+<li><b>May I put the code on GitHub?</b> The repository is public. The code names no plant, but it lets anyone rebuild the list from EPA's files.</li></ol>
+<p>The key that links codes to real plants is not on this page.</p></section><!--/STATUS-->
+<script>{
+const D=/*DATA*/null,$=i=>document.getElementById(i),F=n=>Math.round(n).toLocaleString('en-US'),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const mt=n=>(n/1e6).toFixed(1)+' million';
+$('ttl').textContent=`${D.gasf} plants worked out coal methane with the natural gas factor`;
+$('lead').textContent=`Their reports come out eleven times too low for methane: ${mt(D.gast)} metric tons of CO2-equivalent below what EPA's rule gives, from ${D.gasn.toLocaleString('en-US')} records.`;
+$('nums').innerHTML=[[F(D.tested),'fuel records recomputed'],[(100*(1-D.bad/D.tested)).toFixed(1)+'%','match their own heat input'],[F(D.bad),'do not match',1],[F(D.plants.length),'plants with at least one mismatch',1]].map(a=>`<div><div class="big ${a[2]?'hot':''}">${a[0]}</div>${a[1]}</div>`).join('');
+const draw=()=>{const s=$('ch'),W=s.clientWidth,H=s.clientHeight,b=H-52,t=54,h=D.hist,x0=h[0][0],x1=h[h.length-1][0]+.0333,X=v=>8+(v-x0)/(x1-x0)*(W-16),m=Math.max(...h.map(a=>a[1])),bw=(W-16)/h.length;
+const lab=(v,a,c,cl)=>`<text x="${X(Math.log10(v))}" y="${c}" text-anchor="middle" ${cl?'style="fill:var(--hot);font-weight:600"':'style="font-weight:600"'}>${a}</text>`;
+const cnt=v=>h.filter(a=>Math.abs(a[0]+.0167-Math.log10(v))<.07).reduce((p,a)=>p+a[1],0);
+s.innerHTML=h.map(a=>a[1]?`<rect x="${X(a[0])}" y="${b-Math.max(2,a[1]/m*(b-t))}" width="${Math.max(2,bw)}" height="${Math.max(2,a[1]/m*(b-t))}" style="fill:${a[0]<-2.5?'var(--hot)':'var(--ink)'}"></rect>`:'').join('')+`<line x1="0" x2="${W}" y1="${b}" y2="${b}" style="stroke:var(--ink)"/>`+[.001,.011].map(v=>lab(v,v,b+20)).join('')+`<text x="${W/2}" y="${H-8}" text-anchor="middle">Methane factor used for coal, kg per mmBtu</text>`
++lab(.001,F(cnt(.001))+' records',b-10-cnt(.001)/m*(b-t)-20,1)+lab(.001,'natural gas factor',b-10-cnt(.001)/m*(b-t),1)+lab(.011,F(cnt(.011))+' records',18)+lab(.011,'coal factor',38)};
+const ro=new ResizeObserver(draw);ro.observe($('ch'));
+const R={'Coal':[.011,.0016],'Natural gas':[.001,.0001],'Fuel oil and other petroleum':[.003,.0006],'Fuel gas':[.003,.0006],'Wood':[.0072,.0036],'Tires, municipal waste':[.032,.0042],'Landfill gas, biogas':[.0032,.00063]};
+$('fuel').innerHTML=Object.keys(R).map(k=>`<option>${k}</option>`).join('');
+const num=i=>{const v=$(i).value.replace(/[, ]/g,'');return v===''?NaN:+v};
+const check=()=>{const o=$('out'),h=num('hi'),c=num('c4'),n=num('n2'),r=R[$('fuel').value],g=$('yr').value.split(',').map(Number);
+if(!(h>0)||!(c>=0)||!(n>=0)){o.textContent='Enter a heat input above zero and both gas amounts.';return}
+const e=[h*r[0]*g[0]/1e3,h*r[1]*g[1]/1e3],v=[c,n],u=[c/g[0]*1e3/h,n/g[1]*1e3/h],bad=e.map((x,i)=>Math.abs(v[i]-x)>Math.max(1,.05*x));
+let w='';if(bad[0]||bad[1]){const k=Object.keys(R).filter(k=>k!==$('fuel').value&&(!bad[0]||Math.abs(u[0]/R[k][0]-1)<.03)&&(!bad[1]||Math.abs(u[1]/R[k][1]-1)<.03));w=k.length?`Likely cause: the ${bad[0]&&bad[1]?'factors':bad[0]?'methane factor':'nitrous oxide factor'} for ${k[0].toLowerCase()} used for ${$('fuel').value.toLowerCase()}.`:'No single wrong factor explains it.'}
+const gap=e[0]-c+e[1]-n;o.innerHTML=`<div class="big ${w?'hot':''}">${w?`Does not match: ${F(Math.abs(gap))} t CO2e too ${gap>0?'low':'high'}`:'Matches its own heat input'}</div><p>${w}</p>`+['Methane','Nitrous oxide'].map((t,i)=>`<div>${t}: reported ${F(v[i])}, the rule gives <b>${F(e[i])}</b>. Factor used ${u[i].toPrecision(3)}, rule factor ${r[i]}.</div>`).join('')};
+const S=[['Coal, wrong methane factor','Coal','20,000,000','500','9,536'],['Coal, correct','Coal','20,000,000','5,500','9,536'],['Natural gas, correct','Natural gas','10,000,000','250','298']];
+const set=a=>{['fuel','hi','c4','n2'].forEach((k,i)=>$(k).value=a[i+1]);$('yr').selectedIndex=0;check()};
+$('pre').innerHTML=S.map((a,i)=>`<button type="button" data-i="${i}">${a[0]}</button>`).join('');$('pre').onclick=e=>{const i=e.target.dataset.i;if(i)set(S[i])};
+$('f').oninput=check;$('f').onsubmit=e=>e.preventDefault();set(S[0]);
+const cap=s=>s[0].toUpperCase()+s.slice(1),nm=s=>cap(s.replace('methane factor of another fuel: GAS','natural gas methane factor used').replace(/^(.*factors?) of another fuel: (.*)$/,(m,a,b)=>`${a} of ${b.toLowerCase()} used`));
+$('cause').innerHTML='<option value="">All causes</option>'+[...new Set(D.plants.map(p=>p.cause))].map(c=>`<option value="${E(c)}">${E(nm(c))}</option>`).join('');
+let pg=0;const list=()=>{const q=$('q').value.trim().toLowerCase(),c=$('cause').value,m=+$('min').value,s=$('sort').value,L=D.plants.filter(p=>Math.abs(p.gap)>=m&&(!c||p.cause===c)&&(p.code+' '+p.fuel).toLowerCase().includes(q)).sort((a,b)=>(s==='gap'?0:s==='n'?b.n-a.n:b.y[1]-a.y[1])||Math.abs(b.gap)-Math.abs(a.gap)),N=Math.max(1,Math.ceil(L.length/20));pg=Math.min(pg,N-1);
+const M=Math.max(...D.plants.map(p=>Math.abs(p.gap)));
+$('tb').innerHTML=L.slice(pg*20,pg*20+20).map(p=>[p.code,nm(p.cause)+(p.other?`, plus ${p.other} other`:''),p.fuel,(p.y[0]===p.y[1]?p.y[0]:p.y.join(' to '))+(p.ny<p.y[1]-p.y[0]+1?` (${p.ny} years)`:''),p.n,p.gap]).map(r=>'<tr>'+r.map((v,i)=>`<td class="${i>3?'r':''}" data-l="${['Plant','Cause','Fuel','Years','Records','Gap'][i]}">${i===5?`${F(v)}<div class="bar" style="width:${Math.abs(v)/M*100}%"></div>`:E(v)}</td>`).join('')+'</tr>').join('')||'<tr><td colspan="6">No plant matches these filters.</td></tr>';
+$('pos').textContent=`Page ${pg+1} of ${N}, ${L.length} plants, ${F(L.reduce((a,p)=>a+p.gap,0))} t in total`;$('prev').disabled=!pg;$('next').disabled=pg>=N-1};
+['q','cause','min','sort'].forEach(i=>$(i).oninput=()=>{pg=0;list()});$('prev').onclick=()=>{pg--;list()};$('next').onclick=()=>{pg++;list()};list();
+}</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),ids=['fuel','hi','c4','n2','yr','q','cause','min','sort'];h?.snapshot(()=>({v:ids.map(i=>$(i).value)}));h?.ready(d=>{if(d?.v){ids.forEach((i,k)=>{const o=$(i).value;$(i).value=d.v[k];if($(i).tagName==='SELECT'&&$(i).selectedIndex<0)$(i).value=o});$('hi').dispatchEvent(new Event('input',{bubbles:true}));$('q').dispatchEvent(new Event('input'))}})</script>
+</body></html>

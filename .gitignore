@@ -1,0 +1,4 @@
+# EPA downloads and anything that names a facility stay out of the repository
+audit/private/
+audit/data/
+__pycache__/
