@@ -7,7 +7,10 @@ Usage: engine.py DATA_DIR OUT.pkl [--open-holdout]
 import hashlib, sys
 import numpy as np, pandas as pd
 
-COAL = (.011, .0016); GAS = (.001, .0001); OIL = (.003, .0006); FGAS = (.003, .0006)
+COAL = (.011, .0016)
+# Table C-2 note: coal users in the IPCC "Energy Industry" category may employ 1 g CH4/mmBtu.
+COAL_ENERGY = (.001, .0016)
+GAS = (.001, .0001); OIL = (.003, .0006); FGAS = (.003, .0006)
 MSW = (.032, .0042); WOOD = (.0072, .0036); BIOGAS = (.0032, .00063); BIOLIQ = (.0011, .00011)
 BFG = (.000022, .0001); COG = (.00048, .0001)
 NAMED = {'COAL': COAL, 'GAS': GAS, 'OIL/FUEL GAS': OIL, 'MSW/TIRES/SOLID BIOMASS': MSW, 'WOOD': WOOD,
@@ -25,7 +28,7 @@ def rule(fuel):
     if 'coke oven' in f: return [COG]
     if 'petroleum coke' in f: return [OIL, MSW]
     if any(k in f for k in ('bitum', 'lignite', 'anthrac', 'coal', 'electric power', 'industrial sector',
-                            'industrial coking', 'commercial sector')) or f == 'coke': return [COAL]
+                            'industrial coking', 'commercial sector')) or f == 'coke': return [COAL, COAL_ENERGY]
     if 'natural gas (w' in f or f == 'natural gas': return [GAS]
     if 'fuel gas' in f: return [FGAS, GAS]
     if 'propane gas' in f: return [OIL, GAS]
@@ -78,7 +81,11 @@ def audit(r):
             elif bn and not b4 and hitn: cause = f'nitrous oxide factor of another fuel: {hitn[0]}'
             elif b4 and bn and near(x.ch4 / e4, x.n2o / en): cause = 'heat input and gases disagree by one common ratio'
             else: cause = 'no simple cause found'
-        out.append(('mismatch' if b4 or bn else 'ok', e4, en, cause))
+        status = 'mismatch' if b4 or bn else 'ok'
+        if status == 'ok' and best is COAL_ENERGY and x.hi * .01 * x.g4 / 1e3 > 1:
+            # permitted for power plants (Subpart D); elsewhere the rule does not define who qualifies
+            status = 'permitted alternate' if x.src == 'D' else 'alternate, eligibility unclear'
+        out.append((status, e4, en, cause))
     r[['status', 'exp4', 'expn', 'cause']] = pd.DataFrame(out, index=r.index)
     r['gap'] = (r.exp4 - r.ch4) + (r.expn - r.n2o)
     return r

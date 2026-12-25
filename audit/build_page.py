@@ -21,12 +21,12 @@ for f, g in m.groupby('facility_id'):
     P.append(dict(code=code[f], cause=top, fuel=g.fuel_type.mode()[0], y=[ys[0], ys[-1]], ny=len(ys), n=len(g), gap=nice(g.gap25.sum()),
                   other=int((g.cause != top).sum())))
 P.sort(key=lambda p: -abs(p['gap']))
-coal = r[(r.exp4 / r.g4 * 1000 / r.hi).round(4).eq(.011) & (r.hi > 1000) & (r.ch4 > 5)]
+coal = r[(r.exp4 / r.g4 * 1000 / r.hi).round(4).isin([.011, .001]) & (r.expn / r.gn * 1000 / r.hi).round(4).eq(.0016) & (r.hi > 1000) & (r.ch4 > 5)]
 h, e = np.histogram(np.log10(coal.f4), bins=np.linspace(-3.6, -1.4, 67))
-T = r[r.status != 'not testable']; gas = m[m.cause == 'methane factor of another fuel: GAS']
+T = r[r.status != 'not testable']; alt = r[r.status == 'permitted alternate']
 D = dict(plants=P, hist=[[round(float(a), 4), int(b)] for a, b in zip(e, h)], tested=len(T), total=len(r), bad=len(m),
-         gasn=len(gas), gasf=int(gas.facility_id.nunique()), gast=nice(gas.gap25.sum()), fac=int(T.facility_id.nunique()),
-         yr={int(y): nice(v) for y, v in gas.groupby('yr').gap25.sum().items()}, coal=len(coal))
+         alt=len(alt), altf=int(alt.facility_id.nunique()), altt=nice((alt.hi * .01 * 25 / 1000).sum()), fac=int(T.facility_id.nunique()),
+         big=sum(abs(p['gap']) >= 1000 for p in P), coal=len(coal))
 print({k: v for k, v in D.items() if k not in ('plants', 'hist')}, len(P))
 s = json.dumps(D, separators=(',', ':'), default=int).replace('<', '\\u003c')
 open(sys.argv[3], 'w').write(open(sys.argv[2]).read().replace('/*DATA*/null', s))
