@@ -70,6 +70,10 @@ def audit(r):
         e4, en = x.hi * best[0] * x.g4 / 1e3, x.hi * best[1] * x.gn / 1e3
         # tolerance: 5% or 1 t CO2e (published values are rounded)
         b4 = abs(x.ch4 - e4) > max(1, .05 * e4); bn = abs(x.n2o - en) > max(1, .05 * en)
+        # some early reports already use the later warming potentials (and some 2013 ones the earlier): the gas masses are right
+        if (b4 or bn) and x.yr <= 2013:
+            o4, on = (25, 298) if x.g4 == 21 else (21, 310)
+            if abs(x.ch4 - e4 / x.g4 * o4) <= max(1, .02 * e4) and abs(x.n2o - en / x.gn * on) <= max(1, .02 * en): b4 = bn = False
         cause = ''
         if b4 or bn:
             near = lambda v, t, w=.03: t > 0 and abs(v / t - 1) < w

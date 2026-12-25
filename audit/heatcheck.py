@@ -70,7 +70,7 @@ def main(d, audited, out, cems, hold):
     # 25%: smaller gaps are often heat taken from fuel records instead of monitors, a difference in method
     off = (u.hi.fillna(0) / u.cems - 1).abs() > .25
     bad = off & u.kf.between(48, 112) & ~u.ratio.between(.9, 1.1) & (u.co2 > 1000) & ~dbl
-    listed = bad & u.exp.notna() & ((u.exp - u.g25).abs() > .05 * u.exp)
+    listed = bad & u.exp.notna() & ((u.exp - u.g25).abs() > .10 * u.exp)   # the expected gases are an estimate, so allow 10%
     u['gap25'] = np.where(dbl, u.g1 - u.g25, np.where(listed, u.exp - u.g25, np.nan))
     u['cause'] = np.where(dbl, 'full heat entered twice, once per fuel', np.where(listed, np.where(u.exp > u.g25, 'heat input missing or far too low', 'heat input far too high'), ''))
     u['confidence'] = 'direct'
